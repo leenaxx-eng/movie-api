@@ -1,8 +1,6 @@
 package com.example.moviesapi.model;
 
-import java.util.HashSet;
-import java.util.Set;
-
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -13,6 +11,9 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "movies")
@@ -35,6 +36,7 @@ public class Movie {
         joinColumns = @JoinColumn(name = "movie_id"),
         inverseJoinColumns = @JoinColumn(name = "genre_id")
     )
+    @JsonIgnoreProperties("movies") // ⛔ väldib lõputut tsüklit
     private Set<Genre> genres = new HashSet<>();
 
     @ManyToMany
@@ -43,26 +45,38 @@ public class Movie {
         joinColumns = @JoinColumn(name = "movie_id"),
         inverseJoinColumns = @JoinColumn(name = "actor_id")
     )
+    @JsonIgnoreProperties("movies") // ⛔ väldib lõputut tsüklit
     private Set<Actor> actors = new HashSet<>();
 
-    // Constructors
+    // --- Constructors ---
     public Movie() {}
+
     public Movie(String title, int releaseYear, int duration) {
         this.title = title;
         this.releaseYear = releaseYear;
         this.duration = duration;
     }
 
-    // Getters and setters
+    // --- Getters and Setters ---
     public Long getId() { return id; }
+
     public String getTitle() { return title; }
+
     public void setTitle(String title) { this.title = title; }
+
     public int getReleaseYear() { return releaseYear; }
+
     public void setReleaseYear(int releaseYear) { this.releaseYear = releaseYear; }
+
     public int getDuration() { return duration; }
+
     public void setDuration(int duration) { this.duration = duration; }
+
     public Set<Genre> getGenres() { return genres; }
+
     public void setGenres(Set<Genre> genres) { this.genres = genres; }
+
     public Set<Actor> getActors() { return actors; }
+
     public void setActors(Set<Actor> actors) { this.actors = actors; }
 }

@@ -1,9 +1,6 @@
 package com.example.moviesapi.model;
 
-import java.time.LocalDate;
-import java.util.HashSet;
-import java.util.Set;
-
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -13,6 +10,10 @@ import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Past;
 import jakarta.validation.constraints.Size;
+
+import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "actors")
@@ -31,9 +32,10 @@ public class Actor {
     private LocalDate birthDate;
 
     @ManyToMany(mappedBy = "actors")
+    @JsonIgnoreProperties("actors") // ⛔ väldib lõputut JSON-tsüklit
     private Set<Movie> movies = new HashSet<>();
 
-    // Constructors
+    // --- Constructors ---
     public Actor() {}
 
     public Actor(String name, LocalDate birthDate) {
@@ -41,15 +43,32 @@ public class Actor {
         this.birthDate = birthDate;
     }
 
-    // Getters and setters
-    public Long getId() { return id; }
+    // --- Getters and Setters ---
+    public Long getId() {
+        return id;
+    }
 
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
+    public String getName() {
+        return name;
+    }
 
-    public LocalDate getBirthDate() { return birthDate; }
-    public void setBirthDate(LocalDate birthDate) { this.birthDate = birthDate; }
+    public void setName(String name) {
+        this.name = name;
+    }
 
-    public Set<Movie> getMovies() { return movies; }
-    public void setMovies(Set<Movie> movies) { this.movies = movies; }
+    public LocalDate getBirthDate() {
+        return birthDate;
+    }
+
+    public void setBirthDate(LocalDate birthDate) {
+        this.birthDate = birthDate;
+    }
+
+    public Set<Movie> getMovies() {
+        return movies;
+    }
+
+    public void setMovies(Set<Movie> movies) {
+        this.movies = movies;
+    }
 }

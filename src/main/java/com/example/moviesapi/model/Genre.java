@@ -1,5 +1,6 @@
 package com.example.moviesapi.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -20,16 +21,17 @@ public class Genre {
     private String name;
 
     @ManyToMany(mappedBy = "genres")
+    @JsonIgnoreProperties("genres") // ⛔ väldib lõputut tsüklit JSON-is
     private final Set<Movie> movies = new HashSet<>();
 
-    // Constructors
+    // --- Constructors ---
     public Genre() {}
 
     public Genre(String name) {
         this.name = name;
     }
 
-    // Getters and setters
+    // --- Getters and Setters ---
     public Long getId() {
         return id;
     }
