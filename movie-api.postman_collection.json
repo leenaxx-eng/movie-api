@@ -1,0 +1,116 @@
+{
+  "info": {
+    "name": "Movie API",
+    "_postman_id": "d2b34a7b-3c21-42d1-9018-a8e2d2b79c1a",
+    "description": "Testikogu Movie API jaoks (actors, movies, genres).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Actors",
+      "item": [
+        {
+          "name": "Get all actors",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:8080/api/actors"
+          }
+        },
+        {
+          "name": "Create actor",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Tom Hanks\",\n  \"birthDate\": \"1956-07-09\"\n}"
+            },
+            "url": "http://localhost:8080/api/actors"
+          }
+        },
+        {
+          "name": "Get actor by ID",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:8080/api/actors/1"
+          }
+        },
+        {
+          "name": "Update actor",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Tom Hanks Updated\"\n}"
+            },
+            "url": "http://localhost:8080/api/actors/1"
+          }
+        },
+        {
+          "name": "Delete actor",
+          "request": {
+            "method": "DELETE",
+            "url": "http://localhost:8080/api/actors/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Movies",
+      "item": [
+        {
+          "name": "Get all movies",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:8080/api/movies"
+          }
+        },
+        {
+          "name": "Create movie",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Forrest Gump\",\n  \"releaseYear\": 1994,\n  \"duration\": 142,\n  \"genreIds\": [],\n  \"actorIds\": []\n}"
+            },
+            "url": "http://localhost:8080/api/movies"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Genres",
+      "item": [
+        {
+          "name": "Get all genres",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:8080/api/genres"
+          }
+        },
+        {
+          "name": "Create genre",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Drama\"\n}"
+            },
+            "url": "http://localhost:8080/api/genres"
+          }
+        }
+      ]
+    }
+  ]
+}
