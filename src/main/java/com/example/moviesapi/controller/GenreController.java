@@ -1,13 +1,23 @@
 package com.example.moviesapi.controller;
 
-import com.example.moviesapi.dto.*;
-import com.example.moviesapi.model.Genre;
-import com.example.moviesapi.service.GenreService;
+import java.util.List;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
+import com.example.moviesapi.dto.GenreCreateRequest;
+import com.example.moviesapi.dto.GenrePatchRequest;
+import com.example.moviesapi.model.Genre;
+import com.example.moviesapi.service.GenreService;
 
 @RestController
 @RequestMapping("/api/genres")
@@ -55,4 +65,16 @@ public class GenreController {
                             @RequestParam(defaultValue = "false") boolean force) {
         genreService.deleteGenre(id, force);
     }
+// --- BULK CREATE WITH ID SUPPORT ---
+@PostMapping("/bulk")
+@ResponseStatus(HttpStatus.CREATED)
+public List<Genre> createGenresBulk(@RequestBody List<Genre> genres) {
+    return genres.stream()
+            .map(genreService::createGenre)
+            .toList();
 }
+
+
+
+}
+
