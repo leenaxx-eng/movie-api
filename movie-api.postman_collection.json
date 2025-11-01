@@ -1,115 +1,105 @@
 {
   "info": {
-    "name": "Movie API",
-    "_postman_id": "d2b34a7b-3c21-42d1-9018-a8e2d2b79c1a",
-    "description": "Testikogu Movie API jaoks (actors, movies, genres).",
+    "name": "Movies API",
+    "_postman_id": "7bff23e1-e11f-4eed-ac47-4a5e50962b4a",
+    "description": "Improved Movie API test suite with CRUD, filtering, search, pagination, and force delete.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8081" }
+  ],
   "item": [
+    {
+      "name": "Genres",
+      "item": [
+        { "name": "Get all genres", "request": { "method": "GET", "url": "{{baseUrl}}/api/genres?page=0&size=10" } },
+        {
+          "name": "Create genre",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"name\": \"Action\"}" },
+            "url": "{{baseUrl}}/api/genres"
+          }
+        },
+        { "name": "Get genre by ID", "request": { "method": "GET", "url": "{{baseUrl}}/api/genres/1" } },
+        {
+          "name": "Update genre (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"name\": \"Adventure\"}" },
+            "url": "{{baseUrl}}/api/genres/1"
+          }
+        },
+        { "name": "Delete genre (fail if used)", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/genres/1" } },
+        { "name": "Force delete genre", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/genres/1?force=true" } }
+      ]
+    },
     {
       "name": "Actors",
       "item": [
-        {
-          "name": "Get all actors",
-          "request": {
-            "method": "GET",
-            "url": "http://localhost:8080/api/actors"
-          }
-        },
+        { "name": "Get all actors", "request": { "method": "GET", "url": "{{baseUrl}}/api/actors?page=0&size=10" } },
         {
           "name": "Create actor",
           "request": {
             "method": "POST",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Tom Hanks\",\n  \"birthDate\": \"1956-07-09\"\n}"
-            },
-            "url": "http://localhost:8080/api/actors"
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"name\": \"Leonardo DiCaprio\",\"birthDate\":\"1974-11-11\"}" },
+            "url": "{{baseUrl}}/api/actors"
           }
         },
+        { "name": "Get actor by ID", "request": { "method": "GET", "url": "{{baseUrl}}/api/actors/1" } },
+        { "name": "Search actor by name", "request": { "method": "GET", "url": "{{baseUrl}}/api/actors?name=leo" } },
         {
-          "name": "Get actor by ID",
-          "request": {
-            "method": "GET",
-            "url": "http://localhost:8080/api/actors/1"
-          }
-        },
-        {
-          "name": "Update actor",
+          "name": "Update actor (PATCH)",
           "request": {
             "method": "PATCH",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Tom Hanks Updated\"\n}"
-            },
-            "url": "http://localhost:8080/api/actors/1"
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"name\": \"Leo D.\"}" },
+            "url": "{{baseUrl}}/api/actors/1"
           }
         },
-        {
-          "name": "Delete actor",
-          "request": {
-            "method": "DELETE",
-            "url": "http://localhost:8080/api/actors/1"
-          }
-        }
+        { "name": "Delete actor (fail if in movies)", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/actors/1" } },
+        { "name": "Force delete actor", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/actors/1?force=true" } },
+        { "name": "Get movies by actor", "request": { "method": "GET", "url": "{{baseUrl}}/api/movies?actor=1" } }
       ]
     },
     {
       "name": "Movies",
       "item": [
-        {
-          "name": "Get all movies",
-          "request": {
-            "method": "GET",
-            "url": "http://localhost:8080/api/movies"
-          }
-        },
+        { "name": "Get all movies", "request": { "method": "GET", "url": "{{baseUrl}}/api/movies?page=0&size=10" } },
         {
           "name": "Create movie",
           "request": {
             "method": "POST",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" }
-            ],
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Forrest Gump\",\n  \"releaseYear\": 1994,\n  \"duration\": 142,\n  \"genreIds\": [],\n  \"actorIds\": []\n}"
+              "raw": "{\"title\":\"Inception\",\"releaseYear\":2010,\"duration\":148,\"genreIds\":[1],\"actorIds\":[1]}"
             },
-            "url": "http://localhost:8080/api/movies"
-          }
-        }
-      ]
-    },
-    {
-      "name": "Genres",
-      "item": [
-        {
-          "name": "Get all genres",
-          "request": {
-            "method": "GET",
-            "url": "http://localhost:8080/api/genres"
+            "url": "{{baseUrl}}/api/movies"
           }
         },
+        { "name": "Get movie by ID", "request": { "method": "GET", "url": "{{baseUrl}}/api/movies/1" } },
+        { "name": "Get movies by genre", "request": { "method": "GET", "url": "{{baseUrl}}/api/movies?genre=1" } },
+        { "name": "Get movies by year", "request": { "method": "GET", "url": "{{baseUrl}}/api/movies?year=2010" } },
+        { "name": "Search by title", "request": { "method": "GET", "url": "{{baseUrl}}/api/movies/search?title=incep" } },
+        { "name": "Get actors by movie", "request": { "method": "GET", "url": "{{baseUrl}}/api/movies/1/actors" } },
         {
-          "name": "Create genre",
+          "name": "Update movie (PATCH)",
           "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" }
-            ],
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Drama\"\n}"
+              "raw": "{\"duration\":150,\"actorIds\":[1,2]}"
             },
-            "url": "http://localhost:8080/api/genres"
+            "url": "{{baseUrl}}/api/movies/1"
           }
-        }
+        },
+        { "name": "Delete movie (fail if relationships)", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/movies/1" } },
+        { "name": "Force delete movie", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/movies/1?force=true" } }
       ]
     }
   ]
