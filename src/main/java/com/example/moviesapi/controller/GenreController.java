@@ -2,79 +2,52 @@ package com.example.moviesapi.controller;
 
 import java.util.List;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.moviesapi.dto.GenreCreateRequest;
 import com.example.moviesapi.dto.GenrePatchRequest;
-import com.example.moviesapi.model.Genre;
+import com.example.moviesapi.dto.GenreResponse;
 import com.example.moviesapi.service.GenreService;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/genres")
 public class GenreController {
 
-    private final GenreService genreService;
+    private final GenreService service;
 
-    public GenreController(GenreService genreService) {
-        this.genreService = genreService;
+    public GenreController(GenreService service) {
+        this.service = service;
     }
 
-    // --- CREATE ---
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public Genre createGenre(@RequestBody GenreCreateRequest request) {
-        Genre genre = new Genre(request.name());
-        return genreService.createGenre(genre);
-    }
+   @PostMapping("/bulk")
+public List<GenreResponse> createBulk(
+        @Valid @RequestBody List<GenreCreateRequest> requests) {
+    return service.createBulk(requests);
+}
 
-    // --- READ ALL ---
-    @GetMapping
-    public List<Genre> getAllGenres(@RequestParam(required = false) String name) {
-        if (name != null) return genreService.findByName(name);
-        return genreService.getAllGenres();
-    }
 
-    // --- READ ONE ---
-    @GetMapping("/{id}")
-    public Genre getGenre(@PathVariable Long id) {
-        return genreService.getGenreById(id);
-    }
-
-    // --- UPDATE ---
     @PatchMapping("/{id}")
-    public Genre updateGenre(@PathVariable Long id, @RequestBody GenrePatchRequest request) {
-        Genre patch = new Genre();
-        patch.setName(request.name());
-        return genreService.updateGenre(id, patch);
+    public GenreResponse patch(
+            @PathVariable Long id,
+            @Valid @RequestBody GenrePatchRequest request) {
+        return service.patch(id, request);
     }
 
-    // --- DELETE ---
-    @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteGenre(@PathVariable Long id,
-                            @RequestParam(defaultValue = "false") boolean force) {
-        genreService.deleteGenre(id, force);
-    }
-// --- BULK CREATE WITH ID SUPPORT ---
-@PostMapping("/bulk")
-@ResponseStatus(HttpStatus.CREATED)
-public List<Genre> createGenresBulk(@RequestBody List<Genre> genres) {
-    return genres.stream()
-            .map(genreService::createGenre)
-            .toList();
+@GetMapping("/{id}")
+public GenreResponse getById(@PathVariable Long id) {
+    return service.getById(id);
 }
 
-
-
+@GetMapping
+public List<GenreResponse> getAll() {
+    return service.getAll();
 }
-
+}
