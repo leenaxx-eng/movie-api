@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.example.moviesapi.dto.MovieCreateRequest;
 import com.example.moviesapi.dto.MoviePatchRequest;
-import com.example.moviesapi.model.Movie;
+import com.example.moviesapi.dto.MovieResponse;
 import com.example.moviesapi.service.MovieService;
 
 @RestController
@@ -29,64 +29,71 @@ public class MovieController {
         this.movieService = movieService;
     }
 
-    // --- CREATE ---
+    // ✅ CREATE MOVIE
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Movie createMovie(@RequestBody MovieCreateRequest request) {
-        Movie movie = new Movie(
-                request.title(),
-                request.releaseYear(),
-                request.duration()
-        );
-        return movieService.createMovie(movie, request.genreIds(), request.actorIds());
+    public MovieResponse create(@RequestBody MovieCreateRequest request) {
+        return movieService.create(request);
     }
 
-    // --- READ ALL ---
+    // ✅ GET MOVIES WITH FILTERS (genre, year, actor, title)
     @GetMapping
-    public List<Movie> getAllMovies(@RequestParam(required = false) String title) {
-        if (title != null) {
+    public List<MovieResponse> getMovies(
+            @RequestParam(required = false) Long genre,
+            @RequestParam(required = false) Integer year,
+            @RequestParam(required = false) Long actor,
+            @RequestParam(required = false) String title
+    ) {
+        if (genre != null) {
+            return movieService.getMoviesByGenre(genre);
+        }
+        if (year != null) {
+            return movieService.getMoviesByYear(year);
+        }
+        if (actor != null) {
+            return movieService.getMoviesByActor(actor);
+        }
+        if (title != null && !title.isBlank()) {
             return movieService.searchByTitle(title);
         }
+
         return movieService.getAllMovies();
     }
 
-    // --- READ ONE ---
+    // ✅ GET ONE MOVIE BY ID
     @GetMapping("/{id}")
-    public Movie getMovieById(@PathVariable Long id) {
+    public MovieResponse getMovieById(@PathVariable Long id) {
         return movieService.getMovieById(id);
     }
 
-    // --- UPDATE (PATCH) ---
+    // ✅ UPDATE MOVIE (PATCH)
     @PatchMapping("/{id}")
-    public Movie updateMovie(@PathVariable Long id, @RequestBody MoviePatchRequest request) {
-        Movie patch = new Movie();
-        patch.setTitle(request.title());
-        patch.setReleaseYear(request.releaseYear());
-        patch.setDuration(request.duration());
-        return movieService.updateMovie(id, patch, request.genreIds(), request.actorIds());
+    public MovieResponse updateMovie(@PathVariable Long id, @RequestBody MoviePatchRequest request) {
+        return movieService.updateMovie(id, request);
     }
 
-    // --- DELETE ---
+    // ✅ DELETE MOVIE (normal OR force delete)
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteMovie(@PathVariable Long id,
-                            @RequestParam(defaultValue = "false") boolean force) {
+    public void deleteMovie(
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "false") boolean force) {
         movieService.deleteMovie(id, force);
     }
-    // --- BULK CREATE ---
-@PostMapping("/bulk")
-@ResponseStatus(HttpStatus.CREATED)
-public List<Movie> createMoviesBulk(@RequestBody List<MovieCreateRequest> requests) {
-    return requests.stream()
-            .map(req -> {
-                Movie movie = new Movie(
-                        req.title(),
-                        req.releaseYear(),
-                        req.duration()
-                );
-                return movieService.createMovie(movie, req.genreIds(), req.actorIds());
-            })
-            .toList();
+
+    // ✅ BULK CREATE
+    @PostMapping("/bulk")
+    @ResponseStatus(HttpStatus.CREATED)
+    public List<MovieResponse> createBulk(@RequestBody List<MovieCreateRequest> requests) {
+        return requests.stream()
+                .map(movieService::create)
+                .toList();
+    }
+
+    // ✅ GET ALL ACTORS FOR A MOVIE
+@GetMapping("/{id}/actors")
+public List<String> getActorsByMovie(@PathVariable Long id) {
+    return movieService.getMovieById(id).actors();
 }
 
 }

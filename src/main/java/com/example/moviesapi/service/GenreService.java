@@ -23,7 +23,14 @@ public class GenreService {
         this.repo = repo;
     }
 
-    // ✅ BULK CREATE — fail if duplicate found
+    // ✅ Helper – leia žanr ID järgi või viska 404
+    private Genre getGenreById(Long id) {
+        return repo.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Genre not found: " + id));
+    }
+
+    // ✅ BULK CREATE — fail if duplicate
     @Transactional
     public List<GenreResponse> createBulk(List<GenreCreateRequest> requests) {
 
@@ -31,10 +38,11 @@ public class GenreService {
 
         for (GenreCreateRequest req : requests) {
 
+            // Duplicate check
             repo.findByNameIgnoreCase(req.name()).ifPresent(existing -> {
                 throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Genre already exists: " + req.name()
+                        HttpStatus.BAD_REQUEST,
+                        "Genre already exists: " + req.name()
                 );
             });
 
@@ -53,8 +61,7 @@ public class GenreService {
 
     // ✅ GET ONE
     public GenreResponse getById(Long id) {
-        Genre genre = repo.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Genre not found: " + id));
+        Genre genre = getGenreById(id);
 
         return new GenreResponse(
                 genre.getId(),
@@ -74,13 +81,34 @@ public class GenreService {
                 .toList();
     }
 
+    // ✅ FORCE DELETE (kustuta ainult kui force = true või kui pole filme)
+    @Transactional
+    public void deleteGenre(Long id, boolean force) {
+        Genre genre = getGenreById(id);
+
+        if (!force && !genre.getMovies().isEmpty()) {
+            throw new IllegalStateException(
+                    "Cannot delete genre '" + genre.getName() +
+                    "' because it has " + genre.getMovies().size() + " associated movies."
+            );
+        }
+
+        // Kui `force=true`, eemalda seosed filmidega
+        if (force) {
+            genre.getMovies().forEach(movie -> movie.getGenres().remove(genre));
+            genre.getMovies().clear();
+        }
+
+        repo.delete(genre);
+    }
+
     // ✅ PATCH
     @Transactional
     public GenreResponse patch(Long id, GenrePatchRequest req) {
-        Genre genre = repo.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Genre not found: " + id));
+        Genre genre = getGenreById(id);
 
         if (req.name() != null) {
+            // kontroll kas nimi on juba kasutusel teisel id-l
             repo.findByNameIgnoreCase(req.name()).ifPresent(g -> {
                 if (!g.getId().equals(id)) {
                     throw new ResponseStatusException(

@@ -14,11 +14,14 @@ public interface MovieRepository extends JpaRepository<Movie, Long> {
     List<Movie> findByGenres_Id(Long genreId);
 
     // Leia filmid väljalaskeaasta põhjal
-    List<Movie> findByReleaseYear(int releaseYear);
+    List<Movie> findByReleaseYear(Integer releaseYear);
 
     // Leia filmid näitleja ID põhjal
     List<Movie> findByActors_Id(Long actorId);
 
     // Leia filmid osalise pealkirjaga (case-insensitive)
     List<Movie> findByTitleContainingIgnoreCase(String title);
+
+    // Kontroll duplikaadi vältimiseks
+    boolean existsByTitleIgnoreCaseAndReleaseYearAndDuration(String title, Integer releaseYear, Integer duration);
 }

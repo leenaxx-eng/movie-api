@@ -7,6 +7,9 @@ import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.moviesapi.dto.MovieCreateRequest;
+import com.example.moviesapi.dto.MoviePatchRequest;
+import com.example.moviesapi.dto.MovieResponse;
 import com.example.moviesapi.exception.ResourceNotFoundException;
 import com.example.moviesapi.model.Actor;
 import com.example.moviesapi.model.Genre;
@@ -23,76 +26,132 @@ public class MovieService {
     private final GenreRepository genreRepository;
     private final ActorRepository actorRepository;
 
-    public MovieService(MovieRepository movieRepository, GenreRepository genreRepository, ActorRepository actorRepository) {
+    public MovieService(
+            MovieRepository movieRepository,
+            GenreRepository genreRepository,
+            ActorRepository actorRepository) {
         this.movieRepository = movieRepository;
         this.genreRepository = genreRepository;
         this.actorRepository = actorRepository;
     }
 
-    public List<Movie> getAllMovies() {
-        return movieRepository.findAll();
+    // ✅ Convert entity to DTO
+    private MovieResponse toResponse(Movie movie) {
+        return new MovieResponse(
+                movie.getId(),
+                movie.getTitle(),
+                movie.getReleaseYear(),
+                movie.getDuration(),
+                movie.getGenres().stream().map(Genre::getName).toList(),
+                movie.getActors().stream().map(Actor::getName).toList()
+        );
     }
 
-    public Movie getMovieById(Long id) {
-        return movieRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Movie with id " + id + " not found"));
+    // ✅ GET ALL MOVIES
+    public List<MovieResponse> getAllMovies() {
+        return movieRepository.findAll()
+                .stream()
+                .map(this::toResponse)
+                .toList();
     }
 
-    public List<Movie> findByGenre(Long genreId) {
-        return movieRepository.findByGenres_Id(genreId);
+    // ✅ GET ONE (throws if not found)
+    public MovieResponse getMovieById(Long id) {
+        Movie movie = movieRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Movie with id " + id + " not found"));
+        return toResponse(movie);
     }
 
-    public List<Movie> findByYear(int year) {
-        return movieRepository.findByReleaseYear(year);
+    // ✅ SEARCH SUPPORT
+    public List<MovieResponse> searchByTitle(String title) {
+        return movieRepository.findByTitleContainingIgnoreCase(title)
+                .stream()
+                .map(this::toResponse)
+                .toList();
     }
 
-    public List<Movie> findByActor(Long actorId) {
-        return movieRepository.findByActors_Id(actorId);
-    }
+    // ✅ CREATE
+    public MovieResponse create(MovieCreateRequest request) {
 
-    public List<Movie> findByTitle(String title) {
-        return movieRepository.findByTitleContainingIgnoreCase(title);
-    }
+        if (movieRepository.existsByTitleIgnoreCaseAndReleaseYearAndDuration(
+                request.title(), request.releaseYear(), request.duration())) {
+            throw new IllegalStateException(
+                    "Movie '" + request.title() + "' (" + request.releaseYear() +
+                            ", " + request.duration() + "min) already exists."
+            );
+        }
 
-    // 🔹 Lisa see meetod, et toetada MovieControlleri meetodit searchByTitle
-    public List<Movie> searchByTitle(String title) {
-        return movieRepository.findByTitleContainingIgnoreCase(title);
-    }
+        Movie movie = new Movie(request.title(), request.releaseYear(), request.duration());
 
-    public Movie createMovie(Movie movie, List<Long> genreIds, List<Long> actorIds) {
-        Set<Genre> genres = new HashSet<>(genreRepository.findAllById(genreIds));
-        Set<Actor> actors = new HashSet<>(actorRepository.findAllById(actorIds));
+        Set<Genre> genres = request.genreIds() == null ? new HashSet<>() :
+                new HashSet<>(genreRepository.findAllById(request.genreIds()));
+
+        Set<Actor> actors = request.actorIds() == null ? new HashSet<>() :
+                new HashSet<>(actorRepository.findAllById(request.actorIds()));
+
         movie.setGenres(genres);
         movie.setActors(actors);
-        return movieRepository.save(movie);
+
+        return toResponse(movieRepository.save(movie));
     }
 
-    public Movie updateMovie(Long id, Movie updatedData, List<Long> genreIds, List<Long> actorIds) {
-        Movie movie = getMovieById(id);
+    // ✅ PATCH
+    public MovieResponse updateMovie(Long id, MoviePatchRequest request) {
+        Movie movie = movieRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Movie with id " + id + " not found"));
 
-        if (updatedData.getTitle() != null) movie.setTitle(updatedData.getTitle());
-        if (updatedData.getReleaseYear() != 0) movie.setReleaseYear(updatedData.getReleaseYear());
-        if (updatedData.getDuration() != 0) movie.setDuration(updatedData.getDuration());
+        if (request.title() != null) movie.setTitle(request.title());
+        if (request.releaseYear() != null) movie.setReleaseYear(request.releaseYear());
+        if (request.duration() != null) movie.setDuration(request.duration());
 
-        if (genreIds != null) {
-            Set<Genre> genres = new HashSet<>(genreRepository.findAllById(genreIds));
-            movie.setGenres(genres);
+        if (request.genreIds() != null) {
+            movie.setGenres(new HashSet<>(genreRepository.findAllById(request.genreIds())));
         }
 
-        if (actorIds != null) {
-            Set<Actor> actors = new HashSet<>(actorRepository.findAllById(actorIds));
-            movie.setActors(actors);
+        if (request.actorIds() != null) {
+            movie.setActors(new HashSet<>(actorRepository.findAllById(request.actorIds())));
         }
 
-        return movieRepository.save(movie);
+        return toResponse(movieRepository.save(movie));
     }
 
+    // ✅ GET MOVIES BY GENRE
+    public List<MovieResponse> getMoviesByGenre(Long genreId) {
+        return movieRepository.findByGenres_Id(genreId)
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    // ✅ GET MOVIES BY YEAR
+    public List<MovieResponse> getMoviesByYear(Integer year) {
+        return movieRepository.findByReleaseYear(year)
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    // ✅ GET MOVIES BY ACTOR
+    public List<MovieResponse> getMoviesByActor(Long actorId) {
+        return movieRepository.findByActors_Id(actorId)
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    // ✅ DELETE MOVIE (with force delete option)
     public void deleteMovie(Long id, boolean force) {
-        Movie movie = getMovieById(id);
+        Movie movie = movieRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Movie with id " + id + " not found"));
 
         if (!force && (!movie.getActors().isEmpty() || !movie.getGenres().isEmpty())) {
-            throw new IllegalStateException("Cannot delete movie '" + movie.getTitle()
-                    + "' because it has related actors or genres.");
+            throw new IllegalStateException(
+                    "Cannot delete movie '" + movie.getTitle() +
+                            "' because it has related actors or genres."
+            );
         }
 
         if (force) {

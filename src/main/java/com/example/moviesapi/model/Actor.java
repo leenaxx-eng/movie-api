@@ -33,7 +33,7 @@ public class Actor {
     private LocalDate birthDate;
 
     @ManyToMany(mappedBy = "actors")
-    @JsonIgnoreProperties("actors") // ⛔ väldib lõputut JSON-tsüklit
+    @JsonIgnoreProperties("actors")
     private Set<Movie> movies = new HashSet<>();
 
     // --- Constructors ---
@@ -44,32 +44,23 @@ public class Actor {
         this.birthDate = birthDate;
     }
 
-    // --- Getters and Setters ---
-    public Long getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
+    // ✅ Add this for custom ID insert
+    public Actor(Long id, String name, LocalDate birthDate) {
+        this.id = id;
         this.name = name;
-    }
-
-    public LocalDate getBirthDate() {
-        return birthDate;
-    }
-
-    public void setBirthDate(LocalDate birthDate) {
         this.birthDate = birthDate;
     }
 
-    public Set<Movie> getMovies() {
-        return movies;
-    }
+    // --- Getters & setters ---
+    public Long getId() { return id; }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+    public LocalDate getBirthDate() { return birthDate; }
+    public void setBirthDate(LocalDate birthDate) { this.birthDate = birthDate; }
+    public Set<Movie> getMovies() { return movies; }
+    public void setMovies(Set<Movie> movies) { this.movies = movies; }
+    public void setId(Long id) {
+    this.id = id;
+}
 
-    public void setMovies(Set<Movie> movies) {
-        this.movies = movies;
-    }
 }
