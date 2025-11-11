@@ -15,7 +15,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 @Entity
-@Table(name = "genres")
+@Table(name = "genre") // ✅ Parandatud! peab vastama schema.sql tabelinimele
 public class Genre {
 
     @Id
@@ -54,7 +54,6 @@ public class Genre {
         return movies;
     }
 
-    // Kui tahad muuta kogu kogumit, siis puhasta ja lisa uuesti
     public void setMovies(Set<Movie> movies) {
         this.movies.clear();
         if (movies != null) {

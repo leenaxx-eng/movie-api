@@ -6,6 +6,7 @@ import java.util.Set;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -17,7 +18,7 @@ import jakarta.validation.constraints.Past;
 import jakarta.validation.constraints.Size;
 
 @Entity
-@Table(name = "actors")
+@Table(name = "actor") // ✅ vastab schema.sql tabeli nimele
 public class Actor {
 
     @Id
@@ -30,6 +31,7 @@ public class Actor {
 
     @NotNull
     @Past
+    @Column(name = "birth_date") // ✅ vastab schema.sql veeru nimele
     private LocalDate birthDate;
 
     @ManyToMany(mappedBy = "actors")
@@ -44,23 +46,42 @@ public class Actor {
         this.birthDate = birthDate;
     }
 
-    // ✅ Add this for custom ID insert
     public Actor(Long id, String name, LocalDate birthDate) {
         this.id = id;
         this.name = name;
         this.birthDate = birthDate;
     }
 
-    // --- Getters & setters ---
-    public Long getId() { return id; }
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
-    public LocalDate getBirthDate() { return birthDate; }
-    public void setBirthDate(LocalDate birthDate) { this.birthDate = birthDate; }
-    public Set<Movie> getMovies() { return movies; }
-    public void setMovies(Set<Movie> movies) { this.movies = movies; }
-    public void setId(Long id) {
-    this.id = id;
-}
+    // --- Getters & Setters ---
+    public Long getId() {
+        return id;
+    }
 
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public LocalDate getBirthDate() {
+        return birthDate;
+    }
+
+    public void setBirthDate(LocalDate birthDate) {
+        this.birthDate = birthDate;
+    }
+
+    public Set<Movie> getMovies() {
+        return movies;
+    }
+
+    public void setMovies(Set<Movie> movies) {
+        this.movies = movies;
+    }
 }

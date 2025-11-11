@@ -17,7 +17,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 @Entity
-@Table(name = "movies")
+@Table(name = "movie") // ✅ MUUDETUD: peab vastama schema.sql-ile
 public class Movie {
 
     @Id
@@ -35,18 +35,18 @@ public class Movie {
     @JoinTable(
         name = "movie_genres",
         joinColumns = @JoinColumn(name = "movie_id"),
-        inverseJoinColumns = @JoinColumn(name = "genre_id")
+        inverseJoinColumns = @JoinColumn(name = "genres_id") // ✅ peab vastama schema.sql-ile
     )
-    @JsonIgnoreProperties("movies") // ⛔ väldib lõputut tsüklit
+    @JsonIgnoreProperties("movies") // väldib lõputut tsüklit
     private Set<Genre> genres = new HashSet<>();
 
     @ManyToMany
     @JoinTable(
         name = "movie_actors",
         joinColumns = @JoinColumn(name = "movie_id"),
-        inverseJoinColumns = @JoinColumn(name = "actor_id")
+        inverseJoinColumns = @JoinColumn(name = "actors_id") // ✅ peab vastama schema.sql-ile
     )
-    @JsonIgnoreProperties("movies") // ⛔ väldib lõputut tsüklit
+    @JsonIgnoreProperties("movies")
     private Set<Actor> actors = new HashSet<>();
 
     // --- Constructors ---
