@@ -2,6 +2,7 @@ package com.example.moviesapi.controller;
 
 import java.util.List;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -57,11 +58,13 @@ public class ActorController {
     }
 
     // ✅ DELETE (force delete support)
-    @DeleteMapping("/{id}")
-    public void deleteActor(
-            @PathVariable Long id,
-            @RequestParam(defaultValue = "false") boolean force
-    ) {
-        service.deleteActor(id, force);
-    }
+ @DeleteMapping("/{id}")
+public ResponseEntity<Void> deleteActor(
+        @PathVariable Long id,
+        @RequestParam(defaultValue = "false") boolean force
+) {
+    service.deleteActor(id, force);
+    return ResponseEntity.noContent().build(); // ✅ 204 No Content, mitte 200
+}
+
 }

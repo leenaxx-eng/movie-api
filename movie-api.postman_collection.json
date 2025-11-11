@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "Movies API",
+    "name": "Movie Database API",
     "_postman_id": "7bff23e1-e11f-4eed-ac47-4a5e50962b4a",
     "description": "Improved Movie API test suite with CRUD, filtering, search, pagination, and force delete.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"

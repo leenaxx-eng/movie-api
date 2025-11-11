@@ -2,8 +2,10 @@ package com.example.moviesapi.service;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.example.moviesapi.dto.ActorCreateRequest;
 import com.example.moviesapi.dto.ActorPatchRequest;
@@ -22,7 +24,7 @@ public class ActorService {
         this.repo = repo;
     }
 
-    // ✅ Helper to convert to response DTO
+    // ✅ Helper – teisendab Entity -> DTO
     private ActorResponse toResponse(Actor actor) {
         return new ActorResponse(
                 actor.getId(),
@@ -32,50 +34,42 @@ public class ActorService {
         );
     }
 
-    // ✅ Helper to fetch or fail
+    // ✅ Helper – leiab näitleja või viskab 404
     private Actor getActorById(Long id) {
         return repo.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Actor not found: " + id));
     }
 
-    // ✅ CREATE ACTOR (no duplicates)
-    public ActorResponse createActor(Actor actor) {
-
-        if (actor.getId() != null && repo.existsById(actor.getId())) {
-            throw new IllegalStateException("Actor with ID " + actor.getId() + " already exists");
+    // ✅ CREATE – ühe näitleja loomine
+    public ActorResponse createActor(ActorCreateRequest req) {
+        if (!repo.findByNameContainingIgnoreCase(req.name()).isEmpty()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Actor with name '" + req.name() + "' already exists"
+            );
         }
 
-        if (!repo.findByNameContainingIgnoreCase(actor.getName()).isEmpty()) {
-            throw new IllegalStateException("Actor with name '" + actor.getName() + "' already exists");
-        }
-
+        Actor actor = new Actor(req.name(), req.birthDate());
         return toResponse(repo.save(actor));
     }
 
-    // ✅ CREATE BULK ACTORS
+    // ✅ BULK CREATE – mitu näitlejat korraga
     public List<ActorResponse> createBulk(List<ActorCreateRequest> requests) {
         List<Actor> actors = requests.stream()
                 .map(req -> {
-
-                    if (req.id() != null && repo.existsById(req.id())) {
-                        throw new IllegalStateException("Actor with ID " + req.id() + " already exists");
-                    }
-
                     if (!repo.findByNameContainingIgnoreCase(req.name()).isEmpty()) {
-                        throw new IllegalStateException("Actor with name '" + req.name() + "' already exists");
+                        throw new ResponseStatusException(
+                                HttpStatus.BAD_REQUEST,
+                                "Actor with name '" + req.name() + "' already exists"
+                        );
                     }
-
-                    Actor actor = new Actor(req.name(), req.birthDate());
-
-                    if (req.id() != null) {
-                        actor.setId(req.id());
-                    }
-
-                    return actor;
+                    return new Actor(req.name(), req.birthDate());
                 })
                 .toList();
 
-        return repo.saveAll(actors).stream().map(this::toResponse).toList();
+        return repo.saveAll(actors).stream()
+                .map(this::toResponse)
+                .toList();
     }
 
     // ✅ GET ALL
@@ -85,7 +79,7 @@ public class ActorService {
                 .toList();
     }
 
-    // ✅ FIND BY NAME
+    // ✅ SEARCH (nimi, case-insensitive)
     public List<ActorResponse> findByName(String name) {
         return repo.findByNameContainingIgnoreCase(name)
                 .stream()
@@ -108,19 +102,22 @@ public class ActorService {
         return toResponse(repo.save(actor));
     }
 
-    // ✅ DELETE (with force option)
+    // ✅ DELETE – koos force toega
+    @Transactional
     public void deleteActor(Long id, boolean force) {
         Actor actor = getActorById(id);
-
         int movieCount = actor.getMovies().size();
 
+        // Kui force=false ja on seotud filme → 400 Bad Request
         if (!force && movieCount > 0) {
-            throw new IllegalStateException(
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
                     "Unable to delete actor '" + actor.getName() +
-                    "' as they are associated with " + movieCount + " movies"
+                    "' as they are associated with " + movieCount + " movies."
             );
         }
 
+        // Kui force=true → eemalda kõik seosed filmidega
         if (force) {
             actor.getMovies().forEach(movie -> movie.getActors().remove(actor));
             actor.getMovies().clear();

@@ -4,8 +4,10 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.example.moviesapi.dto.MovieCreateRequest;
 import com.example.moviesapi.dto.MoviePatchRequest;
@@ -76,7 +78,8 @@ public class MovieService {
 
         if (movieRepository.existsByTitleIgnoreCaseAndReleaseYearAndDuration(
                 request.title(), request.releaseYear(), request.duration())) {
-            throw new IllegalStateException(
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
                     "Movie '" + request.title() + "' (" + request.releaseYear() +
                             ", " + request.duration() + "min) already exists."
             );
@@ -142,18 +145,24 @@ public class MovieService {
     }
 
     // ✅ DELETE MOVIE (with force delete option)
+    @Transactional
     public void deleteMovie(Long id, boolean force) {
         Movie movie = movieRepository.findById(id)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Movie with id " + id + " not found"));
 
-        if (!force && (!movie.getActors().isEmpty() || !movie.getGenres().isEmpty())) {
-            throw new IllegalStateException(
+        boolean hasRelations = !movie.getActors().isEmpty() || !movie.getGenres().isEmpty();
+
+        // Kui on seotud andmeid ja force=false → 400 Bad Request
+        if (!force && hasRelations) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
                     "Cannot delete movie '" + movie.getTitle() +
-                            "' because it has related actors or genres."
+                            "' because it has associated actors or genres."
             );
         }
 
+        // Kui force=true → eemalda kõik seosed enne kustutamist
         if (force) {
             movie.getActors().forEach(actor -> actor.getMovies().remove(movie));
             movie.getGenres().forEach(genre -> genre.getMovies().remove(movie));
