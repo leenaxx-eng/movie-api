@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.example.moviesapi.dto.MovieCreateRequest;
 import com.example.moviesapi.dto.MoviePatchRequest;
@@ -32,14 +33,15 @@ public class MovieController {
         this.service = service;
     }
 
-    // ✅ CREATE MOVIE
+    // -----------------------------------------
+    // CREATE
+    // -----------------------------------------
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public MovieResponse create(@Valid @RequestBody MovieCreateRequest request) {
         return service.create(request);
     }
 
-    // ✅ BULK CREATE MOVIES
     @PostMapping("/bulk")
     @ResponseStatus(HttpStatus.CREATED)
     public List<MovieResponse> createBulk(@Valid @RequestBody List<MovieCreateRequest> requests) {
@@ -48,7 +50,9 @@ public class MovieController {
                 .toList();
     }
 
-    // ✅ GET MOVIES (paginatsioon ainult kui filtreid pole)
+    // -----------------------------------------
+    // GET MOVIES (FILTER + PAGINATION)
+    // -----------------------------------------
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
     public Object getMovies(
@@ -59,47 +63,74 @@ public class MovieController {
             @RequestParam(required = false) Long actor,
             @RequestParam(required = false) String title
     ) {
-        // Kui filtrid on olemas → tagasta lihtne list
+
+        // --- FILTER MODE (no pagination allowed) ---
         if (genre != null) return service.getMoviesByGenre(genre);
         if (year != null) return service.getMoviesByYear(year);
         if (actor != null) return service.getMoviesByActor(actor);
         if (title != null && !title.isBlank()) return service.searchByTitle(title);
 
-        // Kui filtreid pole → kasuta paginatsiooni
+        // --- PAGINATION VALIDATION ---
+        if (page < 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Page index must be >= 0"
+            );
+        }
+
+        if (size <= 0 || size > 100) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Page size must be between 1 and 100"
+            );
+        }
+
+        // --- NORMAL PAGINATION ---
         return service.getAllMoviesPaged(page, size);
     }
 
-    // ✅ GET ONE MOVIE BY ID
+    // -----------------------------------------
+    // GET ALL WITHOUT PAGINATION
+    // -----------------------------------------
+    @GetMapping("/all")
+    @ResponseStatus(HttpStatus.OK)
+    public List<MovieResponse> getAllMovies() {
+        return service.getAllMovies();
+    }
+
+    // -----------------------------------------
+    // GET ONE
+    // -----------------------------------------
     @GetMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
     public MovieResponse getMovieById(@PathVariable Long id) {
         return service.getMovieById(id);
     }
-// ✅ GET ALL MOVIES (ILMA paginationita)
-@GetMapping("/all")
-@ResponseStatus(HttpStatus.OK)
-public List<MovieResponse> getAllMovies() {
-    return service.getAllMovies(); // tagastab kõik filmid korraga
-}
 
-    // ✅ UPDATE MOVIE (PATCH)
+    // -----------------------------------------
+    // UPDATE
+    // -----------------------------------------
     @PatchMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
     public MovieResponse updateMovie(@PathVariable Long id, @Valid @RequestBody MoviePatchRequest request) {
         return service.updateMovie(id, request);
     }
 
-    // ✅ DELETE MOVIE (force delete support)
+    // -----------------------------------------
+    // DELETE
+    // -----------------------------------------
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteMovie(
             @PathVariable Long id,
             @RequestParam(defaultValue = "false") boolean force
     ) {
         service.deleteMovie(id, force);
-        return ResponseEntity.noContent().build(); // 204 No Content
+        return ResponseEntity.noContent().build();
     }
 
-    // ✅ GET ALL ACTORS FOR A MOVIE
+    // -----------------------------------------
+    // GET ACTORS FOR MOVIE
+    // -----------------------------------------
     @GetMapping("/{id}/actors")
     public List<String> getActorsByMovie(@PathVariable Long id) {
         return service.getMovieById(id).actors();
