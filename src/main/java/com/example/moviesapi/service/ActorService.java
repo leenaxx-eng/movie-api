@@ -2,6 +2,9 @@ package com.example.moviesapi.service;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -10,6 +13,7 @@ import org.springframework.web.server.ResponseStatusException;
 import com.example.moviesapi.dto.ActorCreateRequest;
 import com.example.moviesapi.dto.ActorPatchRequest;
 import com.example.moviesapi.dto.ActorResponse;
+import com.example.moviesapi.dto.PagedResponse;
 import com.example.moviesapi.exception.ResourceNotFoundException;
 import com.example.moviesapi.model.Actor;
 import com.example.moviesapi.repository.ActorRepository;
@@ -24,7 +28,7 @@ public class ActorService {
         this.repo = repo;
     }
 
-    // ✅ Helper – teisendab Entity -> DTO
+    // 🔹 Helper – teisendab Entity -> DTO
     private ActorResponse toResponse(Actor actor) {
         return new ActorResponse(
                 actor.getId(),
@@ -34,7 +38,7 @@ public class ActorService {
         );
     }
 
-    // ✅ Helper – leiab näitleja või viskab 404
+    // 🔹 Helper – leiab näitleja või viskab 404
     private Actor getActorById(Long id) {
         return repo.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Actor not found: " + id));
@@ -72,14 +76,32 @@ public class ActorService {
                 .toList();
     }
 
-    // ✅ GET ALL
-    public List<ActorResponse> getAll() {
-        return repo.findAll().stream()
+    // GET ALL (ILMA paginationita)
+public List<ActorResponse> getAll() {
+    return repo.findAll().stream()
+            .map(this::toResponse)
+            .toList();
+}
+
+    // ✅ GET ALL (paginatsiooniga)
+    public PagedResponse<ActorResponse> getAllPaged(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<Actor> actorPage = repo.findAll(pageable);
+
+        List<ActorResponse> content = actorPage.getContent().stream()
                 .map(this::toResponse)
                 .toList();
+
+        return new PagedResponse<>(
+                content,
+                actorPage.getNumber(),
+                actorPage.getSize(),
+                actorPage.getTotalElements(),
+                actorPage.getTotalPages()
+        );
     }
 
-    // ✅ SEARCH (nimi, case-insensitive)
+    // ✅ SEARCH (nimi, case-insensitive, ILMA paginationita)
     public List<ActorResponse> findByName(String name) {
         return repo.findByNameContainingIgnoreCase(name)
                 .stream()
@@ -113,7 +135,7 @@ public class ActorService {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Unable to delete actor '" + actor.getName() +
-                    "' as they are associated with " + movieCount + " movies."
+                            "' as they are associated with " + movieCount + " movies."
             );
         }
 

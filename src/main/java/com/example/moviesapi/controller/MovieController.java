@@ -39,7 +39,7 @@ public class MovieController {
         return service.create(request);
     }
 
-    // ✅ BULK CREATE
+    // ✅ BULK CREATE MOVIES
     @PostMapping("/bulk")
     @ResponseStatus(HttpStatus.CREATED)
     public List<MovieResponse> createBulk(@Valid @RequestBody List<MovieCreateRequest> requests) {
@@ -48,27 +48,25 @@ public class MovieController {
                 .toList();
     }
 
-    // ✅ GET MOVIES (with filters)
+    // ✅ GET MOVIES (paginatsioon ainult kui filtreid pole)
     @GetMapping
-    public List<MovieResponse> getMovies(
+    @ResponseStatus(HttpStatus.OK)
+    public Object getMovies(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
             @RequestParam(required = false) Long genre,
             @RequestParam(required = false) Integer year,
             @RequestParam(required = false) Long actor,
             @RequestParam(required = false) String title
     ) {
-        if (genre != null) {
-            return service.getMoviesByGenre(genre);
-        }
-        if (year != null) {
-            return service.getMoviesByYear(year);
-        }
-        if (actor != null) {
-            return service.getMoviesByActor(actor);
-        }
-        if (title != null && !title.isBlank()) {
-            return service.searchByTitle(title);
-        }
-        return service.getAllMovies();
+        // Kui filtrid on olemas → tagasta lihtne list
+        if (genre != null) return service.getMoviesByGenre(genre);
+        if (year != null) return service.getMoviesByYear(year);
+        if (actor != null) return service.getMoviesByActor(actor);
+        if (title != null && !title.isBlank()) return service.searchByTitle(title);
+
+        // Kui filtreid pole → kasuta paginatsiooni
+        return service.getAllMoviesPaged(page, size);
     }
 
     // ✅ GET ONE MOVIE BY ID
@@ -77,6 +75,12 @@ public class MovieController {
     public MovieResponse getMovieById(@PathVariable Long id) {
         return service.getMovieById(id);
     }
+// ✅ GET ALL MOVIES (ILMA paginationita)
+@GetMapping("/all")
+@ResponseStatus(HttpStatus.OK)
+public List<MovieResponse> getAllMovies() {
+    return service.getAllMovies(); // tagastab kõik filmid korraga
+}
 
     // ✅ UPDATE MOVIE (PATCH)
     @PatchMapping("/{id}")
@@ -92,7 +96,7 @@ public class MovieController {
             @RequestParam(defaultValue = "false") boolean force
     ) {
         service.deleteMovie(id, force);
-        return ResponseEntity.noContent().build(); // ✅ Tagastab 204 No Content
+        return ResponseEntity.noContent().build(); // 204 No Content
     }
 
     // ✅ GET ALL ACTORS FOR A MOVIE

@@ -3,6 +3,9 @@ package com.example.moviesapi.service;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -11,10 +14,12 @@ import org.springframework.web.server.ResponseStatusException;
 import com.example.moviesapi.dto.GenreCreateRequest;
 import com.example.moviesapi.dto.GenrePatchRequest;
 import com.example.moviesapi.dto.GenreResponse;
+import com.example.moviesapi.dto.PagedResponse;
 import com.example.moviesapi.model.Genre;
 import com.example.moviesapi.repository.GenreRepository;
 
 @Service
+@Transactional
 public class GenreService {
 
     private final GenreRepository repo;
@@ -23,21 +28,40 @@ public class GenreService {
         this.repo = repo;
     }
 
-    // ✅ Leia žanr või viska 404
+    // 🔹 Helper – leiab žanri või viskab 404
     private Genre getGenreById(Long id) {
         return repo.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Genre not found with ID: " + id
-                ));
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Genre not found with ID: " + id
+                        ));
     }
+public GenreResponse createOne(GenreCreateRequest req) {
+    repo.findByNameIgnoreCase(req.name()).ifPresent(g -> {
+        throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Genre already exists: " + req.name()
+        );
+    });
 
-    // ✅ Bulk create
-    @Transactional
+    Genre genre = new Genre(req.name());
+    repo.save(genre);
+
+    return new GenreResponse(
+            genre.getId(),
+            genre.getName(),
+            genre.getMovies().size()
+    );
+}
+
+    // ✅ CREATE (bulk)
     public List<GenreResponse> createBulk(List<GenreCreateRequest> requests) {
         List<GenreResponse> responses = new ArrayList<>();
 
         for (GenreCreateRequest req : requests) {
+
+            // Kontroll duplikaatide vastu
             repo.findByNameIgnoreCase(req.name()).ifPresent(existing -> {
                 throw new ResponseStatusException(
                         HttpStatus.BAD_REQUEST,
@@ -54,13 +78,13 @@ public class GenreService {
                     0
             ));
         }
-
         return responses;
     }
 
-    // ✅ Get one
+    // ✅ GET ONE
     public GenreResponse getById(Long id) {
         Genre genre = getGenreById(id);
+
         return new GenreResponse(
                 genre.getId(),
                 genre.getName(),
@@ -68,7 +92,29 @@ public class GenreService {
         );
     }
 
-    // ✅ Get all
+    // ✅ GET ALL — pagination
+    public PagedResponse<GenreResponse> getAllPaged(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<Genre> genrePage = repo.findAll(pageable);
+
+        List<GenreResponse> content = genrePage.getContent().stream()
+                .map(g -> new GenreResponse(
+                        g.getId(),
+                        g.getName(),
+                        g.getMovies().size()
+                ))
+                .toList();
+
+        return new PagedResponse<>(
+                content,
+                genrePage.getNumber(),
+                genrePage.getSize(),
+                genrePage.getTotalElements(),
+                genrePage.getTotalPages()
+        );
+    }
+
+    // ✅ GET ALL — no pagination
     public List<GenreResponse> getAll() {
         return repo.findAll().stream()
                 .map(g -> new GenreResponse(
@@ -79,20 +125,22 @@ public class GenreService {
                 .toList();
     }
 
-    // ✅ Patch update
-    @Transactional
+    // ✅ UPDATE (PATCH)
     public GenreResponse patch(Long id, GenrePatchRequest req) {
         Genre genre = getGenreById(id);
 
         if (req.name() != null) {
-            repo.findByNameIgnoreCase(req.name()).ifPresent(g -> {
-                if (!g.getId().equals(id)) {
+
+            // Kontroll duplikaadi vastu
+            repo.findByNameIgnoreCase(req.name()).ifPresent(existing -> {
+                if (!existing.getId().equals(id)) {
                     throw new ResponseStatusException(
                             HttpStatus.BAD_REQUEST,
                             "Genre name already exists: " + req.name()
                     );
                 }
             });
+
             genre.setName(req.name());
         }
 
@@ -105,21 +153,21 @@ public class GenreService {
         );
     }
 
-    // ✅ Delete + force delete
-    @Transactional
+    // ✅ DELETE (force delete support)
     public void deleteGenre(Long id, boolean force) {
         Genre genre = getGenreById(id);
+        int movieCount = genre.getMovies().size();
 
-        // Kui force=false ja on seotud filme → 400
-        if (!force && !genre.getMovies().isEmpty()) {
+        // Kui force=false → ei saa kustutada
+        if (!force && movieCount > 0) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Cannot delete genre '" + genre.getName() +
-                    "' because it has " + genre.getMovies().size() + " associated movies."
+                    "Unable to delete genre '" + genre.getName() +
+                            "' as it is associated with " + movieCount + " movies."
             );
         }
 
-        // Kui force=true → eemalda seosed filmidega
+        // Kui force=true → eemalda seosed
         if (force) {
             genre.getMovies().forEach(movie -> movie.getGenres().remove(genre));
             genre.getMovies().clear();

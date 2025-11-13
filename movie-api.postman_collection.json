@@ -32,7 +32,7 @@
             "url": "{{baseUrl}}/api/genres/1"
           }
         },
-        { "name": "Delete genre (fail if used)", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/genres/1" } },
+        { "name": "Delete genre", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/genres/1" } },
         { "name": "Force delete genre", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/genres/1?force=true" } }
       ]
     },
@@ -60,7 +60,7 @@
             "url": "{{baseUrl}}/api/actors/1"
           }
         },
-        { "name": "Delete actor (fail if in movies)", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/actors/1" } },
+        { "name": "Delete actor", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/actors/1" } },
         { "name": "Force delete actor", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/actors/1?force=true" } },
         { "name": "Get movies by actor", "request": { "method": "GET", "url": "{{baseUrl}}/api/movies?actor=1" } }
       ]
@@ -68,7 +68,7 @@
     {
       "name": "Movies",
       "item": [
-        { "name": "Get all movies", "request": { "method": "GET", "url": "{{baseUrl}}/api/movies?page=0&size=10" } },
+        { "name": "Get all movies", "request": { "method": "GET", "url": "{{baseUrl}}/api/movies/all" } },
         {
           "name": "Create movie",
           "request": {
@@ -98,7 +98,7 @@
             "url": "{{baseUrl}}/api/movies/1"
           }
         },
-        { "name": "Delete movie (fail if relationships)", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/movies/1" } },
+        { "name": "Delete movie", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/movies/1" } },
         { "name": "Force delete movie", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/movies/1?force=true" } }
       ]
     }

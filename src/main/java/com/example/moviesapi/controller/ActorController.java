@@ -2,7 +2,7 @@ package com.example.moviesapi.controller;
 
 import java.util.List;
 
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -11,11 +11,13 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.moviesapi.dto.ActorCreateRequest;
 import com.example.moviesapi.dto.ActorPatchRequest;
 import com.example.moviesapi.dto.ActorResponse;
+import com.example.moviesapi.dto.PagedResponse;
 import com.example.moviesapi.service.ActorService;
 
 import jakarta.validation.Valid;
@@ -29,42 +31,64 @@ public class ActorController {
     public ActorController(ActorService service) {
         this.service = service;
     }
-
+   // CREATE ONE ACTOR
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public ActorResponse create(@Valid @RequestBody ActorCreateRequest request) {
+        return service.createActor(request);
+    }
     // ✅ CREATE BULK
     @PostMapping("/bulk")
+    @ResponseStatus(HttpStatus.CREATED)
     public List<ActorResponse> createBulk(@Valid @RequestBody List<ActorCreateRequest> requests) {
         return service.createBulk(requests);
     }
 
-    // ✅ GET ALL / SEARCH
+    // ✅ GET ALL (paginatsiooniga)
     @GetMapping
-    public List<ActorResponse> getAll(@RequestParam(required = false) String name) {
-        if (name != null && !name.isBlank()) {
-            return service.findByName(name);
-        }
+    @ResponseStatus(HttpStatus.OK)
+    public PagedResponse<ActorResponse> getAllActors(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        return service.getAllPaged(page, size);
+    }
+
+    // ✅ GET ALL (ILMA paginationita)
+    @GetMapping("/all")
+    @ResponseStatus(HttpStatus.OK)
+    public List<ActorResponse> getAllActorsNoPagination() {
         return service.getAll();
+    }
+
+    // ✅ SEARCH BY NAME (ILMA paginationita)
+    @GetMapping("/search")
+    @ResponseStatus(HttpStatus.OK)
+    public List<ActorResponse> searchByName(@RequestParam String name) {
+        return service.findByName(name);
     }
 
     // ✅ GET ONE
     @GetMapping("/{id}")
+    @ResponseStatus(HttpStatus.OK)
     public ActorResponse getById(@PathVariable Long id) {
         return service.getById(id);
     }
 
     // ✅ PATCH UPDATE
     @PatchMapping("/{id}")
+    @ResponseStatus(HttpStatus.OK)
     public ActorResponse patch(@PathVariable Long id, @Valid @RequestBody ActorPatchRequest request) {
         return service.patch(id, request);
     }
 
     // ✅ DELETE (force delete support)
- @DeleteMapping("/{id}")
-public ResponseEntity<Void> deleteActor(
-        @PathVariable Long id,
-        @RequestParam(defaultValue = "false") boolean force
-) {
-    service.deleteActor(id, force);
-    return ResponseEntity.noContent().build(); // ✅ 204 No Content, mitte 200
-}
-
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteActor(
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "false") boolean force
+    ) {
+        service.deleteActor(id, force);
+    }
 }

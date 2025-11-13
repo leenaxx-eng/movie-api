@@ -3,7 +3,6 @@ package com.example.moviesapi.controller;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -18,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.example.moviesapi.dto.GenreCreateRequest;
 import com.example.moviesapi.dto.GenrePatchRequest;
 import com.example.moviesapi.dto.GenreResponse;
+import com.example.moviesapi.dto.PagedResponse;
 import com.example.moviesapi.service.GenreService;
 
 import jakarta.validation.Valid;
@@ -31,42 +31,59 @@ public class GenreController {
     public GenreController(GenreService service) {
         this.service = service;
     }
+    // CREATE ONE GENRE
+@PostMapping
+@ResponseStatus(HttpStatus.CREATED)
+public GenreResponse create(@Valid @RequestBody GenreCreateRequest request) {
+    return service.createOne(request);
+}
 
-    // ✅ Create bulk genres
+
+    // ✅ CREATE BULK GENRES
     @PostMapping("/bulk")
     @ResponseStatus(HttpStatus.CREATED)
     public List<GenreResponse> createBulk(@Valid @RequestBody List<GenreCreateRequest> requests) {
         return service.createBulk(requests);
     }
 
-    // ✅ Partial update
-    @PatchMapping("/{id}")
+    // ✅ GET ALL GENRES — paginated
+    @GetMapping
     @ResponseStatus(HttpStatus.OK)
-    public GenreResponse patch(@PathVariable Long id, @Valid @RequestBody GenrePatchRequest request) {
-        return service.patch(id, request);
+    public PagedResponse<GenreResponse> getAllGenres(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        return service.getAllPaged(page, size);
     }
 
-    // ✅ Get one genre
+    // ✅ GET ALL GENRES — no pagination
+    @GetMapping("/all")
+    @ResponseStatus(HttpStatus.OK)
+    public List<GenreResponse> getAllGenresNoPagination() {
+        return service.getAll();
+    }
+
+    // ✅ GET ONE GENRE
     @GetMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
     public GenreResponse getById(@PathVariable Long id) {
         return service.getById(id);
     }
 
-    // ✅ Get all genres
-    @GetMapping
+    // ✅ UPDATE GENRE (PATCH)
+    @PatchMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public List<GenreResponse> getAll() {
-        return service.getAll();
+    public GenreResponse patch(@PathVariable Long id, @Valid @RequestBody GenrePatchRequest request) {
+        return service.patch(id, request);
     }
 
-    // ✅ DELETE — tagastab alati 204 No Content kui kustutus õnnestub
+    // ✅ DELETE GENRE (force delete support)
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteGenre(
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteGenre(
             @PathVariable Long id,
             @RequestParam(defaultValue = "false") boolean force
     ) {
         service.deleteGenre(id, force);
-        return ResponseEntity.noContent().build(); // täpselt 204 No Content
     }
 }
