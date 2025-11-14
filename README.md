@@ -67,7 +67,7 @@ Below is a quick guide on how to use the **Movie API endpoints**.
 "actorIds": [5, 7]
 }
 
-🎬 Create Multiple Movies (Bulk)
+### 🎬 Create Multiple Movies (Bulk)
 **POST** `/api/movies/bulk`
 [
 {
@@ -85,11 +85,11 @@ Below is a quick guide on how to use the **Movie API endpoints**.
 "actorIds": [5]
 }
 ]
-🎬 Get Movies (Filtered or Paginated)
+### 🎬 Get Movies (Filtered or Paginated)
 
 GET /api/movies?page=0&size=10
 
-🎬 Get All Movies Without Pagination
+### 🎬 Get All Movies Without Pagination
 
 GET /api/movies/all
 
