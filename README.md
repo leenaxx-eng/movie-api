@@ -57,8 +57,8 @@ Below is a quick guide on how to use the **Movie API endpoints**.
 
 
 ## 🎬 Create a Single Movie
-**POST** `/api/movies`
-```json
+`/api/movies`
+
 {
 "title": "Inception",
 "releaseYear": 2010,
@@ -68,9 +68,9 @@ Below is a quick guide on how to use the **Movie API endpoints**.
 }
 
 ## 🎬 Create Multiple Movies (Bulk)
-**POST** `/api/movies/bulk`
-```json
-[
+`/api/movies/bulk`
+`
+
 {
 "title": "The Matrix",
 "releaseYear": 1999,
@@ -85,11 +85,10 @@ Below is a quick guide on how to use the **Movie API endpoints**.
 "genreIds": [2],
 "actorIds": [5]
 }
-]
-## 🎬 Get Movies (Filtered or Paginated)
-```json
 
-GET /api/movies?page=0&size=10
+## 🎬 Get Movies (Filtered or Paginated)
+
+**GET** `/api/movies?page=0&size=10`
 
 ## 🎬 Get All Movies Without Pagination
 
