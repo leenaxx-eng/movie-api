@@ -4,6 +4,17 @@ Built with **Spring Boot**, **Spring Data JPA**, and **SQLite**.
 
 ## ✔️ Project Requirements Coverage
 
+## 🗂️ Technologies Used
+
+- **Java 17**
+- **Spring Boot 3**
+- **Spring Data JPA**
+- **SQLite**
+- **Hibernate ORM**
+- **Spring Validation**
+- **Maven**
+- **Postman** for manual testing
+
 ### Core Functionality
 - [x] Entities: Movie, Genre, Actor
 - [x] Many-to-Many relationships between Genre–Movie and Actor–Movie
@@ -28,18 +39,6 @@ Built with **Spring Boot**, **Spring Data JPA**, and **SQLite**.
 ### Testing
 - [x] Postman collection with all CRUD + filters
 - [x] Error case testing (invalid data, non-existing IDs, relationship delete constraints)
-
-
-## 🗂️ Technologies Used
-
-- **Java 17**
-- **Spring Boot 3**
-- **Spring Data JPA**
-- **SQLite**
-- **Hibernate ORM**
-- **Spring Validation**
-- **Maven**
-- **Postman** for manual testing
 
 
 ## 🛠️ Setup & Installation
