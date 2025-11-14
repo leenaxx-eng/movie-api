@@ -69,6 +69,7 @@ Below is a quick guide on how to use the **Movie API endpoints**.
 
 ## 🎬 Create Multiple Movies (Bulk)
 **POST** `/api/movies/bulk`
+```json
 [
 {
 "title": "The Matrix",
@@ -86,6 +87,7 @@ Below is a quick guide on how to use the **Movie API endpoints**.
 }
 ]
 ## 🎬 Get Movies (Filtered or Paginated)
+```json
 
 GET /api/movies?page=0&size=10
 
