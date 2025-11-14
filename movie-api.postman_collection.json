@@ -87,6 +87,7 @@
         { "name": "Get movies by year", "request": { "method": "GET", "url": "{{baseUrl}}/api/movies?year=2010" } },
         { "name": "Search by title", "request": { "method": "GET", "url": "{{baseUrl}}/api/movies/search?title=incep" } },
         { "name": "Get actors by movie", "request": { "method": "GET", "url": "{{baseUrl}}/api/movies/1/actors" } },
+        { "name": "Get random movie", "request": { "method": "GET", "url": "{{baseUrl}}/api/movies/random" } },
         {
           "name": "Update movie",
           "request": {

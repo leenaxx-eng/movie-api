@@ -86,7 +86,7 @@ public class MovieService {
         return toResponse(movie);
     }
 
-    // GET MOVIES BY GENRE (no pagination)
+    // GET MOVIES BY GENRE
     public List<MovieResponse> getMoviesByGenre(Long genreId) {
         return movieRepository.findByGenres_Id(genreId)
                 .stream()
@@ -94,7 +94,7 @@ public class MovieService {
                 .toList();
     }
 
-    // GET MOVIES BY YEAR (no pagination)
+    // GET MOVIES BY YEAR
     public List<MovieResponse> getMoviesByYear(Integer year) {
         return movieRepository.findByReleaseYear(year)
                 .stream()
@@ -102,7 +102,7 @@ public class MovieService {
                 .toList();
     }
 
-    // GET MOVIES BY ACTOR (no pagination)
+    // GET MOVIES BY ACTOR
     public List<MovieResponse> getMoviesByActor(Long actorId) {
         return movieRepository.findByActors_Id(actorId)
                 .stream()
@@ -110,7 +110,7 @@ public class MovieService {
                 .toList();
     }
 
-    // SEARCH BY TITLE (no pagination)
+    // SEARCH BY TITLE
     public List<MovieResponse> searchByTitle(String title) {
         return movieRepository.findByTitleContainingIgnoreCase(title)
                 .stream()
@@ -130,10 +130,8 @@ public class MovieService {
             );
         }
 
-        // Create a new Movie object
         Movie movie = new Movie(request.title(), request.releaseYear(), request.duration());
 
-        // Attach genres and actors
         Set<Genre> genres = request.genreIds() == null ? new HashSet<>() :
                 new HashSet<>(genreRepository.findAllById(request.genreIds()));
         Set<Actor> actors = request.actorIds() == null ? new HashSet<>() :
@@ -142,8 +140,16 @@ public class MovieService {
         movie.setGenres(genres);
         movie.setActors(actors);
 
-        // Save and return the response
         return toResponse(movieRepository.save(movie));
+    }
+
+    // 🎲 RANDOM MOVIE ENDPOINT (fixed to return MovieResponse)
+    public MovieResponse getRandomMovie() {
+        Movie movie = movieRepository.findRandomMovie();
+        if (movie == null) {
+            throw new ResourceNotFoundException("No movies available in the database.");
+        }
+        return toResponse(movie);
     }
 
     // UPDATE MOVIE (PATCH)
@@ -172,13 +178,11 @@ public class MovieService {
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Movie with id " + id + " not found"));
 
-        // Force-load associations – IMPORTANT for bidirectional relations
         movie.getActors().size();
         movie.getGenres().size();
 
         boolean hasRelations = !movie.getActors().isEmpty() || !movie.getGenres().isEmpty();
 
-        // If force=false and movie has relations → return 400 Bad Request
         if (!force && hasRelations) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
@@ -187,7 +191,6 @@ public class MovieService {
             );
         }
 
-        // If force=true → detach all relations before deleting
         if (force) {
             movie.getActors().forEach(actor -> actor.getMovies().remove(movie));
             movie.getGenres().forEach(genre -> genre.getMovies().remove(movie));

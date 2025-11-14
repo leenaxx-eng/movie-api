@@ -51,3 +51,22 @@ Base URL
 http://localhost:8081/api
 
 Open Postman and import the provided collection `Movie API.postman_collection.json`
+
+## 🎁 Bonus Features
+1. Bulk Movie Creation
+
+Allows creating multiple movies in a single request.
+
+Endpoint:
+POST /api/movies(genres/actors)/bulk
+
+This makes it easy to quickly insert sample data and test relationships between movies, genres, and actors.
+
+2. Random Movie Endpoint
+
+Returns a random movie from the database.
+
+Endpoint:
+GET /api/movies/random
+
+Useful for testing, demos, and generating quick suggestions without filtering.

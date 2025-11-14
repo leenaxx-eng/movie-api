@@ -82,7 +82,6 @@ public class MovieController {
             );
         }
 
-        // DEFAULT PAGINATION MODE
         return service.getAllMoviesPaged(page, size);
     }
 
@@ -124,5 +123,11 @@ public class MovieController {
     @GetMapping("/{id}/actors")
     public List<String> getActorsByMovie(@PathVariable Long id) {
         return service.getMovieById(id).actors();
+    }
+
+    // 🎲 RANDOM MOVIE ENDPOINT (returns MovieResponse)
+    @GetMapping("/random")
+    public ResponseEntity<MovieResponse> getRandomMovie() {
+        return ResponseEntity.ok(service.getRandomMovie());
     }
 }
