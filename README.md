@@ -56,7 +56,7 @@ Open Postman and import the provided collection `Movie API.postman_collection.js
 Below is a quick guide on how to use the **Movie API endpoints**.
 
 
-### 🎬 Create a Single Movie
+## 🎬 Create a Single Movie
 **POST** `/api/movies`
 ```json
 {
@@ -67,7 +67,7 @@ Below is a quick guide on how to use the **Movie API endpoints**.
 "actorIds": [5, 7]
 }
 
-### 🎬 Create Multiple Movies (Bulk)
+## 🎬 Create Multiple Movies (Bulk)
 **POST** `/api/movies/bulk`
 [
 {
@@ -85,11 +85,11 @@ Below is a quick guide on how to use the **Movie API endpoints**.
 "actorIds": [5]
 }
 ]
-### 🎬 Get Movies (Filtered or Paginated)
+## 🎬 Get Movies (Filtered or Paginated)
 
 GET /api/movies?page=0&size=10
 
-### 🎬 Get All Movies Without Pagination
+## 🎬 Get All Movies Without Pagination
 
 GET /api/movies/all
 
@@ -104,30 +104,31 @@ Filters:
 /api/movies?title=matrix
 
 
-🎬 Get One Movie by ID
+## 🎬 Get One Movie by ID
 
 GET /api/movies/{id}
 
-🎬 Update Movie (PATCH)
+## 🎬 Update Movie (PATCH)
 
 PATCH /api/movies/{id}
 {
 "title": "Updated Movie Title",
 "duration": 150
 }
-🎬 Delete Movie
+
+## 🎬 Delete Movie
 
 DELETE /api/movies/{id}
 
-🎬 Force Delete Movie
+## 🎬 Force Delete Movie
 
 DELETE /api/movies/{id}?force=true
 
-🎬 Get All Actors for a Movie
+## 🎬 Get All Actors for a Movie
 
 GET /api/movies/{id}/actors
 
-🎲 Get Random Movie
+## 🎲 Get Random Movie
 
 GET /api/movies/random
 
