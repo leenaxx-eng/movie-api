@@ -44,10 +44,6 @@ Built with **Spring Boot**, **Spring Data JPA**, and **SQLite**.
 ## 🛠️ Setup & Installation
 1️⃣ Clone the project
 git clone https://gitea.kood.tech/magdaleenateinemaa/movie-api.git
-cd movie-api
-
-Base URL
-http://localhost:8081/api
 
 Open Postman and import the provided collection `Movie API.postman_collection.json`
 
