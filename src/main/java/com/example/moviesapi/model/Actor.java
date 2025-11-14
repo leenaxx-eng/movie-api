@@ -18,7 +18,7 @@ import jakarta.validation.constraints.Past;
 import jakarta.validation.constraints.Size;
 
 @Entity
-@Table(name = "actor") // ✅ vastab schema.sql tabeli nimele
+@Table(name = "actor") // Table name must match schema.sql
 public class Actor {
 
     @Id
@@ -31,11 +31,11 @@ public class Actor {
 
     @NotNull
     @Past
-    @Column(name = "birth_date") // ✅ vastab schema.sql veeru nimele
+    @Column(name = "birth_date") // Column name must match schema.sql
     private LocalDate birthDate;
 
     @ManyToMany(mappedBy = "actors")
-    @JsonIgnoreProperties("actors")
+    @JsonIgnoreProperties("actors") // Prevents infinite recursion during JSON serialization
     private Set<Movie> movies = new HashSet<>();
 
     // --- Constructors ---
@@ -81,6 +81,10 @@ public class Actor {
         return movies;
     }
 
+    /**
+     * Replaces the actor's associated movies.
+     * Assigning the set directly is fine here because the field is mutable.
+     */
     public void setMovies(Set<Movie> movies) {
         this.movies = movies;
     }

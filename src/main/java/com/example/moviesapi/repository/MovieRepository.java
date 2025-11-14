@@ -10,18 +10,18 @@ import com.example.moviesapi.model.Movie;
 @Repository
 public interface MovieRepository extends JpaRepository<Movie, Long> {
 
-    // 🔹 Leia filmid žanri järgi
+    // Find movies by genre ID
     List<Movie> findByGenres_Id(Long genreId);
 
-    // 🔹 Leia filmid aasta järgi
+    // Find movies by release year
     List<Movie> findByReleaseYear(Integer releaseYear);
 
-    // 🔹 Leia filmid näitleja järgi
+    // Find movies by actor ID
     List<Movie> findByActors_Id(Long actorId);
 
-    // 🔹 Leia filmid pealkirja järgi
+    // Search movies by title (case-insensitive)
     List<Movie> findByTitleContainingIgnoreCase(String title);
 
-    // 🔹 Kontrolli duplikaate
+    // Check for duplicates
     boolean existsByTitleIgnoreCaseAndReleaseYearAndDuration(String title, Integer releaseYear, Integer duration);
 }

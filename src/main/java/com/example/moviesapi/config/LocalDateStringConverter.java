@@ -10,11 +10,13 @@ public class LocalDateStringConverter implements AttributeConverter<LocalDate, S
 
     @Override
     public String convertToDatabaseColumn(LocalDate attribute) {
-        return attribute != null ? attribute.toString() : null; // "YYYY-MM-DD"
+        // Convert LocalDate to database-friendly String format: "YYYY-MM-DD"
+        return attribute != null ? attribute.toString() : null;
     }
 
     @Override
     public LocalDate convertToEntityAttribute(String dbData) {
+        // Convert database String to LocalDate
         return (dbData != null && !dbData.isBlank()) ? LocalDate.parse(dbData) : null;
     }
 }

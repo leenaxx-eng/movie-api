@@ -31,20 +31,22 @@ public class ActorController {
     public ActorController(ActorService service) {
         this.service = service;
     }
-   // CREATE ONE ACTOR
+
+    // CREATE a single actor
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ActorResponse create(@Valid @RequestBody ActorCreateRequest request) {
         return service.createActor(request);
     }
-    // ✅ CREATE BULK
+
+    // CREATE multiple actors at once
     @PostMapping("/bulk")
     @ResponseStatus(HttpStatus.CREATED)
     public List<ActorResponse> createBulk(@Valid @RequestBody List<ActorCreateRequest> requests) {
         return service.createBulk(requests);
     }
 
-    // ✅ GET ALL (paginatsiooniga)
+    // GET ALL actors (with pagination)
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
     public PagedResponse<ActorResponse> getAllActors(
@@ -54,35 +56,38 @@ public class ActorController {
         return service.getAllPaged(page, size);
     }
 
-    // ✅ GET ALL (ILMA paginationita)
+    // GET ALL actors (without pagination)
     @GetMapping("/all")
     @ResponseStatus(HttpStatus.OK)
     public List<ActorResponse> getAllActorsNoPagination() {
         return service.getAll();
     }
 
-    // ✅ SEARCH BY NAME (ILMA paginationita)
+    // SEARCH actors by name (case-insensitive, no pagination)
     @GetMapping("/search")
     @ResponseStatus(HttpStatus.OK)
     public List<ActorResponse> searchByName(@RequestParam String name) {
         return service.findByName(name);
     }
 
-    // ✅ GET ONE
+    // GET ONE actor by ID
     @GetMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
     public ActorResponse getById(@PathVariable Long id) {
         return service.getById(id);
     }
 
-    // ✅ PATCH UPDATE
+    // UPDATE actor (PATCH)
     @PatchMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public ActorResponse patch(@PathVariable Long id, @Valid @RequestBody ActorPatchRequest request) {
+    public ActorResponse patch(
+            @PathVariable Long id,
+            @Valid @RequestBody ActorPatchRequest request
+    ) {
         return service.patch(id, request);
     }
 
-    // ✅ DELETE (force delete support)
+    // DELETE actor (supports force delete)
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteActor(

@@ -15,13 +15,13 @@ public class JacksonConfig {
     public ObjectMapper objectMapper() {
         ObjectMapper mapper = new ObjectMapper();
 
-        // Lisa tugi LocalDate jaoks
+        // Add support for Java 8 date/time types (e.g., LocalDate)
         mapper.registerModule(new JavaTimeModule());
 
-        // Väldi tühjade väljade kuvamist
+        // Exclude null fields from JSON output
         mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
 
-        // Kuvab kuupäevad ISO 8601 formaadis (nt "1974-11-11")
+        // Serialize dates in ISO 8601 format (e.g., "1974-11-11"), not timestamps
         mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 
         return mapper;

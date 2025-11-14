@@ -33,15 +33,14 @@ public class MovieController {
         this.service = service;
     }
 
-    // -----------------------------------------
-    // CREATE
-    // -----------------------------------------
+    // CREATE a single movie
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public MovieResponse create(@Valid @RequestBody MovieCreateRequest request) {
         return service.create(request);
     }
 
+    // CREATE multiple movies at once
     @PostMapping("/bulk")
     @ResponseStatus(HttpStatus.CREATED)
     public List<MovieResponse> createBulk(@Valid @RequestBody List<MovieCreateRequest> requests) {
@@ -50,9 +49,7 @@ public class MovieController {
                 .toList();
     }
 
-    // -----------------------------------------
-    // GET MOVIES (FILTER + PAGINATION)
-    // -----------------------------------------
+    // GET MOVIES (FILTERED OR PAGINATED)
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
     public Object getMovies(
@@ -64,13 +61,13 @@ public class MovieController {
             @RequestParam(required = false) String title
     ) {
 
-        // --- FILTER MODE (no pagination allowed) ---
+        // FILTER MODE (filters disable pagination)
         if (genre != null) return service.getMoviesByGenre(genre);
         if (year != null) return service.getMoviesByYear(year);
         if (actor != null) return service.getMoviesByActor(actor);
         if (title != null && !title.isBlank()) return service.searchByTitle(title);
 
-        // --- PAGINATION VALIDATION ---
+        // PAGINATION VALIDATION
         if (page < 0) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
@@ -85,40 +82,35 @@ public class MovieController {
             );
         }
 
-        // --- NORMAL PAGINATION ---
+        // DEFAULT PAGINATION MODE
         return service.getAllMoviesPaged(page, size);
     }
 
-    // -----------------------------------------
-    // GET ALL WITHOUT PAGINATION
-    // -----------------------------------------
+    // GET ALL MOVIES without pagination
     @GetMapping("/all")
     @ResponseStatus(HttpStatus.OK)
     public List<MovieResponse> getAllMovies() {
         return service.getAllMovies();
     }
 
-    // -----------------------------------------
-    // GET ONE
-    // -----------------------------------------
+    // GET ONE MOVIE BY ID
     @GetMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
     public MovieResponse getMovieById(@PathVariable Long id) {
         return service.getMovieById(id);
     }
 
-    // -----------------------------------------
-    // UPDATE
-    // -----------------------------------------
+    // UPDATE (PATCH)
     @PatchMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public MovieResponse updateMovie(@PathVariable Long id, @Valid @RequestBody MoviePatchRequest request) {
+    public MovieResponse updateMovie(
+            @PathVariable Long id,
+            @Valid @RequestBody MoviePatchRequest request
+    ) {
         return service.updateMovie(id, request);
     }
 
-    // -----------------------------------------
-    // DELETE
-    // -----------------------------------------
+    // DELETE MOVIE (supports force delete)
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteMovie(
             @PathVariable Long id,
@@ -128,9 +120,7 @@ public class MovieController {
         return ResponseEntity.noContent().build();
     }
 
-    // -----------------------------------------
-    // GET ACTORS FOR MOVIE
-    // -----------------------------------------
+    // GET ACTORS FOR A SPECIFIC MOVIE
     @GetMapping("/{id}/actors")
     public List<String> getActorsByMovie(@PathVariable Long id) {
         return service.getMovieById(id).actors();

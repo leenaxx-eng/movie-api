@@ -10,6 +10,6 @@ import com.example.moviesapi.model.Actor;
 @Repository
 public interface ActorRepository extends JpaRepository<Actor, Long> {
 
-    // Otsi näitlejaid nime järgi (case-insensitive, osaline vaste)
+    // Search actors by name (case-insensitive, partial match)
     List<Actor> findByNameContainingIgnoreCase(String name);
 }

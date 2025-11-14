@@ -15,7 +15,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 @Entity
-@Table(name = "genre") // ✅ Parandatud! peab vastama schema.sql tabelinimele
+@Table(name = "genre") // Table name must match schema.sql
 public class Genre {
 
     @Id
@@ -27,7 +27,7 @@ public class Genre {
     private String name;
 
     @ManyToMany(mappedBy = "genres")
-    @JsonIgnoreProperties("genres") // ⛔ väldib lõputut tsüklit JSON-is
+    @JsonIgnoreProperties("genres") // Prevents infinite recursion during JSON serialization
     private final Set<Movie> movies = new HashSet<>();
 
     // --- Constructors ---
@@ -54,6 +54,10 @@ public class Genre {
         return movies;
     }
 
+    /**
+     * Replaces all movies associated with this genre.
+     * Safely clears and repopulates the internal Set to avoid replacing the reference.
+     */
     public void setMovies(Set<Movie> movies) {
         this.movies.clear();
         if (movies != null) {

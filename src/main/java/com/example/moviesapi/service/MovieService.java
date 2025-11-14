@@ -41,7 +41,7 @@ public class MovieService {
         this.actorRepository = actorRepository;
     }
 
-    // 🔹 Helper: teisendab Entity -> DTO
+    // Helper: convert Entity -> DTO
     private MovieResponse toResponse(Movie movie) {
         return new MovieResponse(
                 movie.getId(),
@@ -53,7 +53,7 @@ public class MovieService {
         );
     }
 
-    // ✅ 1️⃣ GET ALL MOVIES (ainus, mis kasutab paginatsiooni)
+    // GET ALL MOVIES (with pagination)
     public PagedResponse<MovieResponse> getAllMoviesPaged(int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
         Page<Movie> moviePage = movieRepository.findAll(pageable);
@@ -70,14 +70,15 @@ public class MovieService {
                 moviePage.getTotalPages()
         );
     }
-// ✅ GET ALL MOVIES (ilma paginationita)
-public List<MovieResponse> getAllMovies() {
-    return movieRepository.findAll().stream()
-            .map(this::toResponse)
-            .toList();
-}
 
-    // ✅ 2️⃣ GET ONE MOVIE BY ID
+    // GET ALL MOVIES (without pagination)
+    public List<MovieResponse> getAllMovies() {
+        return movieRepository.findAll().stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    // GET ONE MOVIE BY ID
     public MovieResponse getMovieById(Long id) {
         Movie movie = movieRepository.findById(id)
                 .orElseThrow(() ->
@@ -85,7 +86,7 @@ public List<MovieResponse> getAllMovies() {
         return toResponse(movie);
     }
 
-    // ✅ 3️⃣ GET MOVIES BY GENRE (ILMA paginationita)
+    // GET MOVIES BY GENRE (no pagination)
     public List<MovieResponse> getMoviesByGenre(Long genreId) {
         return movieRepository.findByGenres_Id(genreId)
                 .stream()
@@ -93,7 +94,7 @@ public List<MovieResponse> getAllMovies() {
                 .toList();
     }
 
-    // ✅ 4️⃣ GET MOVIES BY YEAR (ILMA paginationita)
+    // GET MOVIES BY YEAR (no pagination)
     public List<MovieResponse> getMoviesByYear(Integer year) {
         return movieRepository.findByReleaseYear(year)
                 .stream()
@@ -101,7 +102,7 @@ public List<MovieResponse> getAllMovies() {
                 .toList();
     }
 
-    // ✅ 5️⃣ GET MOVIES BY ACTOR (ILMA paginationita)
+    // GET MOVIES BY ACTOR (no pagination)
     public List<MovieResponse> getMoviesByActor(Long actorId) {
         return movieRepository.findByActors_Id(actorId)
                 .stream()
@@ -109,7 +110,7 @@ public List<MovieResponse> getAllMovies() {
                 .toList();
     }
 
-    // ✅ 6️⃣ SEARCH BY TITLE (ILMA paginationita)
+    // SEARCH BY TITLE (no pagination)
     public List<MovieResponse> searchByTitle(String title) {
         return movieRepository.findByTitleContainingIgnoreCase(title)
                 .stream()
@@ -117,9 +118,9 @@ public List<MovieResponse> getAllMovies() {
                 .toList();
     }
 
-    // ✅ 7️⃣ CREATE MOVIE
+    // CREATE MOVIE
     public MovieResponse create(MovieCreateRequest request) {
-        // Kontroll duplikaatide vastu
+        // Check for duplicates
         if (movieRepository.existsByTitleIgnoreCaseAndReleaseYearAndDuration(
                 request.title(), request.releaseYear(), request.duration())) {
             throw new ResponseStatusException(
@@ -129,10 +130,10 @@ public List<MovieResponse> getAllMovies() {
             );
         }
 
-        // Loome uue Movie-objekti
+        // Create a new Movie object
         Movie movie = new Movie(request.title(), request.releaseYear(), request.duration());
 
-        // Seome žanrid ja näitlejad
+        // Attach genres and actors
         Set<Genre> genres = request.genreIds() == null ? new HashSet<>() :
                 new HashSet<>(genreRepository.findAllById(request.genreIds()));
         Set<Actor> actors = request.actorIds() == null ? new HashSet<>() :
@@ -141,11 +142,11 @@ public List<MovieResponse> getAllMovies() {
         movie.setGenres(genres);
         movie.setActors(actors);
 
-        // Salvestame ja tagastame vastuse
+        // Save and return the response
         return toResponse(movieRepository.save(movie));
     }
 
-    // ✅ 8️⃣ UPDATE MOVIE
+    // UPDATE MOVIE (PATCH)
     public MovieResponse updateMovie(Long id, MoviePatchRequest request) {
         Movie movie = movieRepository.findById(id)
                 .orElseThrow(() ->
@@ -164,36 +165,36 @@ public List<MovieResponse> getAllMovies() {
         return toResponse(movieRepository.save(movie));
     }
 
-    // ✅ 9️⃣ DELETE MOVIE
-   @Transactional
-public void deleteMovie(Long id, boolean force) {
-    Movie movie = movieRepository.findById(id)
-            .orElseThrow(() ->
-                    new ResourceNotFoundException("Movie with id " + id + " not found"));
+    // DELETE MOVIE
+    @Transactional
+    public void deleteMovie(Long id, boolean force) {
+        Movie movie = movieRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Movie with id " + id + " not found"));
 
-    // ⭐ SUNDLAADIME seosed – VÄGA OLULINE!
-    movie.getActors().size();
-    movie.getGenres().size();
+        // Force-load associations – IMPORTANT for bidirectional relations
+        movie.getActors().size();
+        movie.getGenres().size();
 
-    boolean hasRelations = !movie.getActors().isEmpty() || !movie.getGenres().isEmpty();
+        boolean hasRelations = !movie.getActors().isEmpty() || !movie.getGenres().isEmpty();
 
-    // Kui force=false ja on seotud andmeid → 400 Bad Request
-    if (!force && hasRelations) {
-        throw new ResponseStatusException(
-                HttpStatus.BAD_REQUEST,
-                "Cannot delete movie '" + movie.getTitle() +
-                        "' because it has associated actors or genres."
-        );
+        // If force=false and movie has relations → return 400 Bad Request
+        if (!force && hasRelations) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Cannot delete movie '" + movie.getTitle() +
+                            "' because it has associated actors or genres."
+            );
+        }
+
+        // If force=true → detach all relations before deleting
+        if (force) {
+            movie.getActors().forEach(actor -> actor.getMovies().remove(movie));
+            movie.getGenres().forEach(genre -> genre.getMovies().remove(movie));
+            movie.getActors().clear();
+            movie.getGenres().clear();
+        }
+
+        movieRepository.delete(movie);
     }
-
-    // Kui force=true → eemalda kõik seosed
-    if (force) {
-        movie.getActors().forEach(actor -> actor.getMovies().remove(movie));
-        movie.getGenres().forEach(genre -> genre.getMovies().remove(movie));
-        movie.getActors().clear();
-        movie.getGenres().clear();
-    }
-
-    movieRepository.delete(movie);
-}
 }

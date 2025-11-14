@@ -31,22 +31,22 @@ public class GenreController {
     public GenreController(GenreService service) {
         this.service = service;
     }
-    // CREATE ONE GENRE
-@PostMapping
-@ResponseStatus(HttpStatus.CREATED)
-public GenreResponse create(@Valid @RequestBody GenreCreateRequest request) {
-    return service.createOne(request);
-}
 
+    // CREATE a single genre
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public GenreResponse create(@Valid @RequestBody GenreCreateRequest request) {
+        return service.createOne(request);
+    }
 
-    // ✅ CREATE BULK GENRES
+    // CREATE multiple genres at once
     @PostMapping("/bulk")
     @ResponseStatus(HttpStatus.CREATED)
     public List<GenreResponse> createBulk(@Valid @RequestBody List<GenreCreateRequest> requests) {
         return service.createBulk(requests);
     }
 
-    // ✅ GET ALL GENRES — paginated
+    // GET ALL GENRES (with pagination)
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
     public PagedResponse<GenreResponse> getAllGenres(
@@ -56,28 +56,31 @@ public GenreResponse create(@Valid @RequestBody GenreCreateRequest request) {
         return service.getAllPaged(page, size);
     }
 
-    // ✅ GET ALL GENRES — no pagination
+    // GET ALL GENRES (without pagination)
     @GetMapping("/all")
     @ResponseStatus(HttpStatus.OK)
     public List<GenreResponse> getAllGenresNoPagination() {
         return service.getAll();
     }
 
-    // ✅ GET ONE GENRE
+    // GET ONE GENRE by ID
     @GetMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
     public GenreResponse getById(@PathVariable Long id) {
         return service.getById(id);
     }
 
-    // ✅ UPDATE GENRE (PATCH)
+    // UPDATE (PATCH) a genre
     @PatchMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public GenreResponse patch(@PathVariable Long id, @Valid @RequestBody GenrePatchRequest request) {
+    public GenreResponse patch(
+            @PathVariable Long id,
+            @Valid @RequestBody GenrePatchRequest request
+    ) {
         return service.patch(id, request);
     }
 
-    // ✅ DELETE GENRE (force delete support)
+    // DELETE a genre (supports force deletion)
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteGenre(

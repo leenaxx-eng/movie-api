@@ -12,7 +12,7 @@
     {
       "name": "Genres",
       "item": [
-        { "name": "Get all genres", "request": { "method": "GET", "url": "{{baseUrl}}/api/genres?page=0&size=10" } },
+        { "name": "Get all genres", "request": { "method": "GET", "url": "{{baseUrl}}/api/genres/all" } },
         {
           "name": "Create genre",
           "request": {
@@ -24,7 +24,7 @@
         },
         { "name": "Get genre by ID", "request": { "method": "GET", "url": "{{baseUrl}}/api/genres/1" } },
         {
-          "name": "Update genre (PATCH)",
+          "name": "Update genre",
           "request": {
             "method": "PATCH",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
@@ -39,7 +39,7 @@
     {
       "name": "Actors",
       "item": [
-        { "name": "Get all actors", "request": { "method": "GET", "url": "{{baseUrl}}/api/actors?page=0&size=10" } },
+        { "name": "Get all actors", "request": { "method": "GET", "url": "{{baseUrl}}/api/actors/all" } },
         {
           "name": "Create actor",
           "request": {
@@ -52,7 +52,7 @@
         { "name": "Get actor by ID", "request": { "method": "GET", "url": "{{baseUrl}}/api/actors/1" } },
         { "name": "Search actor by name", "request": { "method": "GET", "url": "{{baseUrl}}/api/actors?name=leo" } },
         {
-          "name": "Update actor (PATCH)",
+          "name": "Update actor",
           "request": {
             "method": "PATCH",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
@@ -61,8 +61,8 @@
           }
         },
         { "name": "Delete actor", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/actors/1" } },
-        { "name": "Force delete actor", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/actors/1?force=true" } },
-        { "name": "Get movies by actor", "request": { "method": "GET", "url": "{{baseUrl}}/api/movies?actor=1" } }
+        { "name": "Force delete actor", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/actors/1?force=true" } }
+        
       ]
     },
     {
@@ -82,12 +82,13 @@
           }
         },
         { "name": "Get movie by ID", "request": { "method": "GET", "url": "{{baseUrl}}/api/movies/1" } },
+        { "name": "Get movies by actor", "request": { "method": "GET", "url": "{{baseUrl}}/api/movies?actor=1" } },
         { "name": "Get movies by genre", "request": { "method": "GET", "url": "{{baseUrl}}/api/movies?genre=1" } },
         { "name": "Get movies by year", "request": { "method": "GET", "url": "{{baseUrl}}/api/movies?year=2010" } },
         { "name": "Search by title", "request": { "method": "GET", "url": "{{baseUrl}}/api/movies/search?title=incep" } },
         { "name": "Get actors by movie", "request": { "method": "GET", "url": "{{baseUrl}}/api/movies/1/actors" } },
         {
-          "name": "Update movie (PATCH)",
+          "name": "Update movie",
           "request": {
             "method": "PATCH",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
