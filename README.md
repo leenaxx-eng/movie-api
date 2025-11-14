@@ -45,7 +45,93 @@ Built with **Spring Boot**, **Spring Data JPA**, and **SQLite**.
 1️⃣ Clone the project
 git clone https://gitea.kood.tech/magdaleenateinemaa/movie-api.git
 
+2️⃣ Run the project using your preferred IDE or via terminal:
+mvn spring-boot:run
+
 Open Postman and import the provided collection `Movie API.postman_collection.json`
+
+👉 **Note: Copy the JSON into Postman to display the full menu and all endpoints.**
+
+## 📘 Usage Guide
+Below is a quick guide on how to use the **Movie API endpoints**.
+
+
+### 🎬 Create a Single Movie
+**POST** `/api/movies`
+```json
+{
+"title": "Inception",
+"releaseYear": 2010,
+"duration": 148,
+"genreIds": [1, 2],
+"actorIds": [5, 7]
+}
+
+🎬 Create Multiple Movies (Bulk)
+**POST** `/api/movies/bulk`
+[
+{
+"title": "The Matrix",
+"releaseYear": 1999,
+"duration": 136,
+"genreIds": [1],
+"actorIds": [10, 11]
+},
+{
+"title": "Interstellar",
+"releaseYear": 2014,
+"duration": 169,
+"genreIds": [2],
+"actorIds": [5]
+}
+]
+🎬 Get Movies (Filtered or Paginated)
+
+GET /api/movies?page=0&size=10
+
+🎬 Get All Movies Without Pagination
+
+GET /api/movies/all
+
+Filters:
+
+/api/movies?genre=1
+
+/api/movies?year=2010
+
+/api/movies?actor=5
+
+/api/movies?title=matrix
+
+
+🎬 Get One Movie by ID
+
+GET /api/movies/{id}
+
+🎬 Update Movie (PATCH)
+
+PATCH /api/movies/{id}
+{
+"title": "Updated Movie Title",
+"duration": 150
+}
+🎬 Delete Movie
+
+DELETE /api/movies/{id}
+
+🎬 Force Delete Movie
+
+DELETE /api/movies/{id}?force=true
+
+🎬 Get All Actors for a Movie
+
+GET /api/movies/{id}/actors
+
+🎲 Get Random Movie
+
+GET /api/movies/random
+
+All movie operations return consistent DTO responses and meaningful error messages.
 
 ## 🎁 Bonus Features
 1. Bulk Movie Creation
